@@ -1,7 +1,18 @@
-# Bubble — one wallet, zero chill
+# Bubble V2 — KOL squad
 
-Single-wallet, read-only Solana monitor. Default tracked wallet:
+Multi-wallet, read-only Solana monitor. Default tracked wallets:
 `2fg5QD1eD7rzNNCsvnhmXFm5hqNgwTTG8p7kQ6f3rx6f`
+
+`5B52w1ZW9tuwUduueP5J7HXz5AcGfruGoX6YoAudvyxG`
+
+## Update existing Railway deployment
+
+1. Make sure your existing service has a persistent volume mounted at `/data`. If not, the current deployment’s local database may be lost when Railway redeploys. Back up important existing records first.
+2. Replace `app.py` and `dashboard.html` at the root of the existing GitHub repository. Keep the same Railway service and variables. Optionally replace `test_tracker.py`, `README.md`, and `TEST_RESULTS.txt` too.
+3. Commit the changes. Railway should redeploy automatically if automatic deployments are enabled. Open the same dashboard URL and verify both KOLs show successful scans. Existing V1 database records and cursor are migrated in place if the persistent database is available. The second wallet starts from a fresh baseline.
+4. Use Add wallet or Pause/Resume on the password-protected dashboard to manage up to 10 active wallets. Paused wallets keep their history; resuming attempts to catch up from the saved cursor. Two wallets buying the same mint within 60 seconds are highlighted in the dashboard. Each wallet is separately labeled in Telegram alerts.
+
+Two wallets schedule 17,280 backup scans per day, plus WebSocket activity and decode requests. Rate limits may slow them down. The scanner still uses net-balance inference, not full instruction-level decoding.
 
 ## Start on your Mac
 
@@ -23,11 +34,11 @@ Single-wallet, read-only Solana monitor. Default tracked wallet:
 2. Open your new bot's chat and send `/start`.
 3. To get your chat ID, run this in Terminal, replacing the placeholder with the token locally: `curl 'https://api.telegram.org/botYOUR_TOKEN/getUpdates'`. Find `message.chat.id` in the result. Keep the token private; it may be stored in shell history. You can instead use a trusted local script that reads the token interactively.
 4. In Railway Variables set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. For local use, export those variables in Terminal before starting the app. The `.env.example` file is documentation only; the app reads environment variables directly.
-5. Restart the service. You should receive a startup notification. Enable Telegram notifications and sounds in iPhone settings. Trades are recorded individually as detected net events; alerts group pending events with the same mint, direction and quote currency every ~3 seconds to reduce spam. Telegram alerts include chibi text emoticons; dashboard uses custom vector cat mascots.
+5. Restart the service. You should receive a startup notification. Enable Telegram notifications and sounds in iPhone settings. Trades are recorded individually as detected net events; alerts group pending events with the same wallet, mint, direction and quote currency every ~3 seconds to reduce spam. Telegram alerts include chibi text emoticons; dashboard uses custom vector cat mascots.
 
 ## Verify the tracker
 
-- Look for real successful scan records at approximately 10-second start intervals, not just page refreshes. Slow requests and rate limits can cause longer intervals. Successful scans should generally approach 360 per hour when requests are fast. Check the actual timestamps and errors.
+- Look for real successful scan records at approximately 10-second start intervals, not just page refreshes. Slow requests and rate limits can cause longer intervals. Successful scans should generally approach 360 per hour per active wallet when requests are fast. Check the actual timestamps and errors.
 - Check pending decode count and compare recorded transaction signatures with https://solscan.io/account/2fg5QD1eD7rzNNCsvnhmXFm5hqNgwTTG8p7kQ6f3rx6f. The dashboard shows the latest 100 net trades, 30 signatures and 30 scans; the SQLite database retains all records.
 - Run `python test_tracker.py` for offline tests. These use synthetic transactions and mocked RPC responses, not the real wallet. The app uses PublicNode's documented HTTP and WS endpoints. You can override `RPC_URL` and `WS_URL` if necessary.
 - Watch the server for 24 hours, check alert delivery on your phone and compare all detected transactions with a trusted explorer. Test a restart and verify missed signatures recover from the persistent cursor. For a full audit download or inspect the SQLite DB on your server.
