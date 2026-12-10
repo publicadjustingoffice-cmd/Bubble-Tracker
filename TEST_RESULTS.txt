@@ -1,0 +1,14 @@
+test_cursor_paging_restart (__main__.TrackerTests.test_cursor_paging_restart) ... ok
+test_failed_not_buy (__main__.TrackerTests.test_failed_not_buy) ... ok
+test_failed_scan_keeps_cursor (__main__.TrackerTests.test_failed_scan_keeps_cursor) ... 2026-12-10 14:09:35,089 Scan: rate limited
+ok
+test_health_and_dashboard (__main__.TrackerTests.test_health_and_dashboard) ... ok
+test_hundred_and_duplicate (__main__.TrackerTests.test_hundred_and_duplicate) ... ok
+test_micro_buy (__main__.TrackerTests.test_micro_buy) ... ok
+test_retry (__main__.TrackerTests.test_retry) ... ok
+test_transfer_not_buy (__main__.TrackerTests.test_transfer_not_buy) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.336s
+
+OK
